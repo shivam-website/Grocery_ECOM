@@ -1,0 +1,23 @@
+<h2>Products</h2>
+<a href="/admin/products/add">➕ Add Product</a>
+
+<table border="1" cellpadding="10">
+<tr>
+  <th>Name</th>
+  <th>Price</th>
+  <th>Status</th>
+  <th>Actions</th>
+</tr>
+
+{% for p in products %}
+<tr>
+  <td>{{ p.name }}</td>
+  <td>₹ {{ p.price }}</td>
+  <td>{{ "Active" if p.is_active else "Hidden" }}</td>
+  <td>
+    <a href="/admin/products/edit/{{ p.id }}">Edit</a> |
+    <a href="/admin/products/delete/{{ p.id }}" onclick="return confirm('Delete?')">Delete</a>
+  </td>
+</tr>
+{% endfor %}
+</table>

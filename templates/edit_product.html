@@ -1,0 +1,16 @@
+<h2>Edit Product</h2>
+
+<form method="post">
+  <input name="name" value="{{ product.name }}"><br><br>
+  <input name="price" value="{{ product.price }}"><br><br>
+  <input name="image_url" value="{{ product.image_url }}"><br><br>
+
+  <textarea name="description">{{ product.description }}</textarea><br><br>
+
+  <label>
+    <input type="checkbox" name="is_active" {% if product.is_active %}checked{% endif %}>
+    Active
+  </label><br><br>
+
+  <button type="submit">Update</button>
+</form>

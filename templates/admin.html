@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f3ee;
+            --ink: #1e1a16;
+            --muted: #6e6257;
+            --card: #ffffff;
+            --accent: #0f7b6c;
+            --accent-dark: #0b5e53;
+            --danger: #b42318;
+            --border: rgba(30, 26, 22, 0.1);
+            --shadow: 0 12px 30px rgba(23, 19, 16, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(700px 400px at 85% -10%, #f1d9b8, transparent 60%),
+                radial-gradient(600px 350px at -10% 10%, #efe8dd, transparent 55%),
+                var(--bg);
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 26px 20px 56px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 8px 0 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(140deg, #ffcc7b, #f07a4a);
+            box-shadow: 0 10px 20px rgba(240, 122, 74, 0.3);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 24px;
+            letter-spacing: 0.3px;
+        }
+
+        .tagline {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .logout, .nav-link {
+            text-decoration: none;
+            color: var(--ink);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #fff;
+            font-weight: 600;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .section {
+            background: var(--card);
+            padding: 18px;
+            margin-bottom: 24px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 12px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search input {
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 999px;
+            min-width: 220px;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #eee3d9;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        input, textarea, select, button {
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        textarea {
+            width: 100%;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 999px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--border);
+        }
+
+        .danger {
+            color: var(--danger);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-active { background: #e7f6ef; color: #0f5132; }
+        .badge-hidden { background: #fde7e7; color: #8a1f1f; }
+        .badge-paid { background: #e7f6ef; color: #0f5132; }
+        .badge-pending { background: #fff3cd; color: #8a6d3b; }
+        .badge-failed { background: #fde7e7; color: #8a1f1f; }
+
+        .actions a {
+            text-decoration: none;
+            margin-right: 8px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 26, 22, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .field input, .field textarea {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 900px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .search input {
+                min-width: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <header>
+        <div class="brand">
+            <div class="brand-mark"></div>
+            <div>
+                <h1>FreshCart Admin</h1>
+                <div class="tagline">Monitor orders and control catalog in real time.</div>
+            </div>
+        </div>
+        <div>
+            <a class="nav-link" href="/admin/orders">Orders</a>
+            <a class="nav-link" href="/admin/customers">Customers</a>
+            <a class="logout" href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </header>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Active Products</h3>
+            <div class="value">{{ products|selectattr('is_active')|list|length }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Hidden Products</h3>
+            <div class="value">{{ products|selectattr('is_active', 'equalto', False)|list|length }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Orders Dashboard</h3>
+            <div class="value">Go to orders</div>
+            <div class="tagline"><a href="/admin/orders">Open Orders Page</a></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">
+            <h2>Products</h2>
+            <div class="search">
+                <input id="productSearch" placeholder="Search products...">
+            </div>
+        </div>
+
+        <form method="POST" action="/admin/product/add">
+            <table>
+                <tr>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Image URL</th>
+                    <th>Unit</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Add</th>
+                </tr>
+                <tr>
+                    <td><input name="name" required></td>
+                    <td><input name="price" type="number" step="0.01" required></td>
+                    <td><input name="image_url"></td>
+                    <td>
+                        <select name="unit">
+                            <option value="per piece">Per piece</option>
+                            <option value="per kg">Per kg</option>
+                        </select>
+                    </td>
+                    <td><input name="category" placeholder="Grocery"></td>
+                    <td><textarea name="description"></textarea></td>
+                    <td><button type="submit">Add</button></td>
+                </tr>
+            </table>
+        </form>
+
+        <table id="productsTable">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Image</th>
+                <th>Unit</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Details</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for p in products %}
+            <tr data-name="{{ p.name|lower }}" data-id="{{ p.id }}">
+                <td>{{ p.id }}</td>
+                <td>{{ p.name }}</td>
+                <td>₹ {{ '%.2f'|format(p.price) }}</td>
+                <td>
+                    {% if p.image_url %}
+                        <img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:48px;height:48px;object-fit:cover;border-radius:10px;border:1px solid #eee3d9;">
+                    {% else %}
+                        <span class="tagline">No image</span>
+                    {% endif %}
+                </td>
+                <td>{{ p.unit or 'per piece' }}</td>
+                <td>{{ p.category or 'General' }}</td>
+                <td>
+                    {% if p.is_active %}
+                        <span class="badge badge-active">Active</span>
+                    {% else %}
+                        <span class="badge badge-hidden">Hidden</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="tagline">{{ p.description or 'No description' }}</div>
+                </td>
+                <td class="actions">
+                    <a href="#" data-action="edit" data-id="{{ p.id }}"
+                       data-name="{{ p.name }}"
+                       data-price="{{ p.price }}"
+                       data-image="{{ p.image_url }}"
+                       data-description="{{ p.description }}"
+                       data-unit="{{ p.unit or 'per piece' }}"
+                       data-category="{{ p.category or 'General' }}">Edit</a>
+                    <a href="/admin/product/toggle/{{ p.id }}">
+                        {% if p.is_active %}Hide{% else %}Show{% endif %}
+                    </a>
+                    <a class="danger" href="/admin/product/delete/{{ p.id }}"
+                       onclick="return confirm('Delete product permanently?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Orders moved to /admin/orders -->
+</div>
+
+<div id="productModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Edit Product</h3>
+            <button id="closeModal" class="btn-ghost" type="button">Close</button>
+        </div>
+        <form id="productEditForm" method="POST">
+            <div class="field">
+                <label for="modalName">Name</label>
+                <input id="modalName" name="name" required>
+            </div>
+            <div class="field">
+                <label for="modalPrice">Price</label>
+                <input id="modalPrice" name="price" type="number" step="0.01" required>
+            </div>
+            <div class="field">
+                <label for="modalImage">Image URL</label>
+                <input id="modalImage" name="image_url">
+            </div>
+            <div class="field">
+                <label for="modalDescription">Description</label>
+                <textarea id="modalDescription" name="description"></textarea>
+            </div>
+            <div class="field">
+                <label for="modalUnit">Unit</label>
+                <select id="modalUnit" name="unit">
+                    <option value="per piece">Per piece</option>
+                    <option value="per kg">Per kg</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="modalCategory">Category</label>
+                <input id="modalCategory" name="category" placeholder="Grocery">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-ghost" id="cancelModal">Cancel</button>
+                <button type="submit">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const productSearch = document.getElementById("productSearch");
+    const orderSearch = document.getElementById("orderSearch");
+
+    if (productSearch) {
+        productSearch.addEventListener("input", (e) => {
+            const q = e.target.value.toLowerCase();
+            document.querySelectorAll("#productsTable tr[data-name]").forEach(row => {
+                row.style.display = row.dataset.name.includes(q) ? "" : "none";
+            });
+        });
+    }
+
+    if (orderSearch) {
+        orderSearch.addEventListener("input", (e) => {
+            const q = e.target.value.toLowerCase();
+            document.querySelectorAll("#ordersTable tr[data-order]").forEach(row => {
+                row.style.display = row.dataset.order.includes(q) ? "" : "none";
+            });
+        });
+    }
+
+    const modal = document.getElementById("productModal");
+    const closeModal = document.getElementById("closeModal");
+    const cancelModal = document.getElementById("cancelModal");
+    const editForm = document.getElementById("productEditForm");
+
+    document.querySelectorAll("[data-action='edit']").forEach(link => {
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+            const id = link.dataset.id;
+            editForm.action = `/admin/product/edit/${id}`;
+            document.getElementById("modalName").value = link.dataset.name || "";
+            document.getElementById("modalPrice").value = link.dataset.price || "";
+            document.getElementById("modalImage").value = link.dataset.image || "";
+            document.getElementById("modalDescription").value = link.dataset.description || "";
+            document.getElementById("modalUnit").value = link.dataset.unit || "per piece";
+            document.getElementById("modalCategory").value = link.dataset.category || "General";
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+        });
+    });
+
+    function hideModal() {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+    }
+
+    closeModal.addEventListener("click", hideModal);
+    cancelModal.addEventListener("click", hideModal);
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) hideModal();
+    });
+</script>
+
+</body>
+</html>

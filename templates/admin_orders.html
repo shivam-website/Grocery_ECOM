@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Orders</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f3ee;
+            --ink: #1e1a16;
+            --muted: #6e6257;
+            --card: #ffffff;
+            --accent: #0f7b6c;
+            --accent-dark: #0b5e53;
+            --danger: #b42318;
+            --border: rgba(30, 26, 22, 0.1);
+            --shadow: 0 12px 30px rgba(23, 19, 16, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(700px 400px at 85% -10%, #f1d9b8, transparent 60%),
+                radial-gradient(600px 350px at -10% 10%, #efe8dd, transparent 55%),
+                var(--bg);
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 26px 20px 56px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 8px 0 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(140deg, #ffcc7b, #f07a4a);
+            box-shadow: 0 10px 20px rgba(240, 122, 74, 0.3);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 24px;
+            letter-spacing: 0.3px;
+        }
+
+        .tagline {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .logout, .nav-link, .btn-ghost {
+            text-decoration: none;
+            color: var(--ink);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #fff;
+            font-weight: 600;
+        }
+
+        .section {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 12px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .search input {
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 999px;
+            min-width: 220px;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #eee3d9;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        select, button {
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 999px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover { background: var(--accent-dark); }
+
+        .danger { color: var(--danger); }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-paid { background: #e7f6ef; color: #0f5132; }
+        .badge-pending { background: #fff3cd; color: #8a6d3b; }
+        .badge-failed { background: #fde7e7; color: #8a1f1f; }
+
+        @media (max-width: 900px) {
+            header { flex-direction: column; align-items: flex-start; }
+            .search input { min-width: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <header>
+        <div class="brand">
+            <div class="brand-mark"></div>
+            <div>
+                <h1>FreshCart Orders</h1>
+                <div class="tagline">Incoming orders and fulfillment status.</div>
+            </div>
+        </div>
+        <div>
+            <a class="nav-link" href="/admin">Products</a>
+            <a class="nav-link" href="/admin/customers">Customers</a>
+            <a class="logout" href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </header>
+
+    <div class="section">
+        <div class="section-title">
+            <h2>Orders</h2>
+            <div class="search">
+                <select id="statusFilter" style="border:1px solid var(--border);padding:8px 12px;border-radius:999px;font-size:13px;margin-right:8px;">
+                    <option value="all">All orders</option>
+                    <option value="review_pending">Review pending</option>
+                    <option value="new">New</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="out_for_delivery">Out</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                <select id="categoryFilter" style="border:1px solid var(--border);padding:8px 12px;border-radius:999px;font-size:13px;margin-right:8px;">
+                    <option value="all">All categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c|lower }}">{{ c }}</option>
+                    {% endfor %}
+                </select>
+                <input id="orderSearch" placeholder="Search orders...">
+                <button id="refreshOrders" class="btn-ghost" type="button">Refresh</button>
+                <button id="exportOrders" class="btn-ghost" type="button">Export CSV</button>
+            </div>
+        </div>
+
+        {% if error %}
+        <div style="margin: 8px 0; color: #b42318; font-size: 13px;">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+        <div style="margin: 8px 0; color: #0f5132; font-size: 13px;">{{ success }}</div>
+        {% endif %}
+
+        <div style="margin: 12px 0; padding: 12px; border: 1px solid #eee3d9; border-radius: 14px;">
+            <strong>Manual WhatsApp Order (Registered Customers)</strong>
+            <form method="POST" action="/admin/orders/manual" style="margin-top:10px;">
+                <div style="display:grid; gap:10px; grid-template-columns: 1fr 1fr;">
+                    <input name="phone" placeholder="Registered phone number" required style="border:1px solid var(--border);padding:8px 12px;border-radius:10px;">
+                    <input name="total_amount" placeholder="Total amount (optional)" style="border:1px solid var(--border);padding:8px 12px;border-radius:10px;">
+                </div>
+                <textarea name="order_details" placeholder="Order details (items and quantities)" required style="margin-top:10px;border:1px solid var(--border);padding:8px 12px;border-radius:10px;width:100%;min-height:70px;"></textarea>
+                <input name="categories" placeholder="Categories (comma separated)" style="margin-top:10px;border:1px solid var(--border);padding:8px 12px;border-radius:10px;width:100%;">
+                <div style="margin-top:10px;">
+                    <button type="submit">Create Review Pending Order</button>
+                </div>
+            </form>
+        </div>
+
+        <table id="ordersTable">
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Details</th>
+                <th>Amount</th>
+                <th>Source</th>
+                <th>Payment</th>
+                <th>Order</th>
+                <th>Update</th>
+                <th>Delete</th>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<script id="orders-data" type="application/json">{{ orders_data|tojson }}</script>
+<script>
+    const orderSearch = document.getElementById("orderSearch");
+    const statusFilter = document.getElementById("statusFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const refreshBtn = document.getElementById("refreshOrders");
+    const exportBtn = document.getElementById("exportOrders");
+    const ordersTable = document.getElementById("ordersTable");
+    let ordersCache = [];
+    let filteredCache = [];
+
+    function badgeClass(payment) {
+        if (payment === "paid") return "badge-paid";
+        if (payment === "failed") return "badge-failed";
+        return "badge-pending";
+    }
+
+    function renderTable(orders) {
+        const header = ordersTable.querySelector("tr");
+        ordersTable.innerHTML = "";
+        ordersTable.appendChild(header);
+
+        orders.forEach(order => {
+            const row = document.createElement("tr");
+            row.dataset.order = `${order.customer_name} ${order.phone} ${order.address} ${order.order_details}`.toLowerCase();
+            row.dataset.status = order.order_status;
+            row.dataset.categories = (order.categories || "").toLowerCase();
+
+            row.innerHTML = `
+                <form method="POST" action="/admin/update/${order.id}">
+                    <td>${order.id}</td>
+                    <td>${order.customer_name}</td>
+                    <td>${order.phone}</td>
+                    <td>${order.address}</td>
+                    <td>${order.order_details}</td>
+                    <td>${order.total_amount ?? "-"}</td>
+                    <td class="tagline">${order.order_source}</td>
+                    <td>
+                        <span class="badge ${badgeClass(order.payment_status)}">${order.payment_status}</span>
+                        <select name="payment_status">
+                            <option value="pending" ${order.payment_status === "pending" ? "selected" : ""}>Pending</option>
+                            <option value="paid" ${order.payment_status === "paid" ? "selected" : ""}>Paid</option>
+                            <option value="failed" ${order.payment_status === "failed" ? "selected" : ""}>Failed</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select name="order_status">
+                            <option value="review_pending" ${order.order_status === "review_pending" ? "selected" : ""}>Review pending</option>
+                            <option value="new" ${order.order_status === "new" ? "selected" : ""}>New</option>
+                            <option value="confirmed" ${order.order_status === "confirmed" ? "selected" : ""}>Confirmed</option>
+                            <option value="out_for_delivery" ${order.order_status === "out_for_delivery" ? "selected" : ""}>Out</option>
+                            <option value="delivered" ${order.order_status === "delivered" ? "selected" : ""}>Delivered</option>
+                            <option value="cancelled" ${order.order_status === "cancelled" ? "selected" : ""}>Cancelled</option>
+                        </select>
+                    </td>
+                    <td><button type="submit">Save</button></td>
+                    <td><a class="danger" href="/admin/order/delete/${order.id}" onclick="return confirm('Delete this order?')">Delete</a></td>
+                </form>
+            `;
+            ordersTable.appendChild(row);
+        });
+    }
+
+    function applyFilters() {
+        const q = (orderSearch?.value || "").toLowerCase();
+        const status = statusFilter?.value || "all";
+        const category = categoryFilter?.value || "all";
+        filteredCache = ordersCache.filter(order => {
+            const hay = `${order.customer_name} ${order.phone} ${order.address} ${order.order_details}`.toLowerCase();
+            const matchesText = hay.includes(q);
+            const matchesStatus = status === "all" || order.order_status === status;
+            const categories = (order.categories || "").toLowerCase();
+            const matchesCategory = category === "all" || categories.includes(category);
+            return matchesText && matchesStatus && matchesCategory;
+        });
+        renderTable(filteredCache);
+    }
+
+    function loadInitial() {
+        const dataEl = document.getElementById("orders-data");
+        if (dataEl?.textContent) {
+            ordersCache = JSON.parse(dataEl.textContent);
+            applyFilters();
+        }
+    }
+
+    async function refreshOrders() {
+        refreshBtn.disabled = true;
+        try {
+            const res = await fetch("/admin/orders/data");
+            if (!res.ok) throw new Error("Failed");
+            ordersCache = await res.json();
+            applyFilters();
+        } catch (err) {
+            alert("Unable to refresh orders. Please try again.");
+        } finally {
+            refreshBtn.disabled = false;
+        }
+    }
+
+    function exportCsv() {
+        const rows = filteredCache.length ? filteredCache : ordersCache;
+        const header = [
+            "ID", "Customer", "Phone", "Address", "Details", "Amount",
+            "Source", "Payment Status", "Order Status", "Categories"
+        ];
+        const csvRows = [header.join(",")];
+        rows.forEach(o => {
+            const line = [
+                o.id,
+                o.customer_name,
+                o.phone,
+                o.address,
+                o.order_details,
+                o.total_amount ?? "",
+                o.order_source,
+                o.payment_status,
+                o.order_status,
+                o.categories || ""
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+            csvRows.push(line.join(","));
+        });
+        const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "orders.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    orderSearch?.addEventListener("input", applyFilters);
+    statusFilter?.addEventListener("change", applyFilters);
+    categoryFilter?.addEventListener("change", applyFilters);
+    refreshBtn?.addEventListener("click", refreshOrders);
+    exportBtn?.addEventListener("click", exportCsv);
+
+    loadInitial();
+</script>
+
+</body>
+</html>

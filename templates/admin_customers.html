@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Customers</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f3ee;
+            --ink: #1e1a16;
+            --muted: #6e6257;
+            --card: #ffffff;
+            --accent: #0f7b6c;
+            --accent-dark: #0b5e53;
+            --danger: #b42318;
+            --border: rgba(30, 26, 22, 0.1);
+            --shadow: 0 12px 30px rgba(23, 19, 16, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(700px 400px at 85% -10%, #f1d9b8, transparent 60%),
+                radial-gradient(600px 350px at -10% 10%, #efe8dd, transparent 55%),
+                var(--bg);
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 26px 20px 56px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 8px 0 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(140deg, #ffcc7b, #f07a4a);
+            box-shadow: 0 10px 20px rgba(240, 122, 74, 0.3);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 24px;
+            letter-spacing: 0.3px;
+        }
+
+        .tagline {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav-link, .logout {
+            text-decoration: none;
+            color: var(--ink);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #fff;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .section {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #eee3d9;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        input, textarea, button {
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 999px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover { background: var(--accent-dark); }
+
+        .danger { color: var(--danger); }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <header>
+        <div class="brand">
+            <div class="brand-mark"></div>
+            <div>
+                <h1>Registered Customers</h1>
+                <div class="tagline">Door-to-door onboarding list.</div>
+            </div>
+        </div>
+        <div>
+            <a class="nav-link" href="/admin">Products</a>
+            <a class="nav-link" href="/admin/orders">Orders</a>
+            <a class="logout" href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </header>
+
+    <div class="section">
+        <div class="section-title">
+            <h2>Add Customer</h2>
+        </div>
+        <form method="POST" action="/admin/customer/add">
+            <table>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Add</th>
+                </tr>
+                <tr>
+                    <td><input name="name" required></td>
+                    <td><input name="phone" required></td>
+                    <td><textarea name="address" required></textarea></td>
+                    <td><button type="submit">Add</button></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+
+    <div class="section" style="margin-top:18px;">
+        <div class="section-title">
+            <h2>Customer List</h2>
+        </div>
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Actions</th>
+            </tr>
+            {% for c in customers %}
+            <tr>
+                <form method="POST" action="/admin/customer/edit/{{ c.id }}">
+                    <td><input name="name" value="{{ c.name }}"></td>
+                    <td><input name="phone" value="{{ c.phone }}"></td>
+                    <td><textarea name="address">{{ c.address }}</textarea></td>
+                    <td>
+                        <button type="submit">Save</button>
+                        <a class="danger" href="/admin/customer/delete/{{ c.id }}" onclick="return confirm('Delete this customer?')">Delete</a>
+                    </td>
+                </form>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

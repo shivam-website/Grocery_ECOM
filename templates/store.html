@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FreshCart Grocery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f3ee;
+            --ink: #1e1a16;
+            --muted: #6e6257;
+            --card: #ffffff;
+            --accent: #0f7b6c;
+            --accent-dark: #0b5e53;
+            --glow: #f1d9b8;
+            --border: rgba(30, 26, 22, 0.1);
+            --shadow: 0 12px 30px rgba(23, 19, 16, 0.1);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(700px 400px at 80% -10%, var(--glow), transparent 60%),
+                radial-gradient(600px 350px at -10% 10%, #efe8dd, transparent 55%),
+                var(--bg);
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 20px 56px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 18px 0 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(140deg, #ffcc7b, #f07a4a);
+            box-shadow: 0 10px 20px rgba(240, 122, 74, 0.3);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: 26px;
+            letter-spacing: 0.3px;
+        }
+
+        .tagline {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .hero h2 {
+            margin: 0 0 12px;
+            font-size: 36px;
+            line-height: 1.1;
+            font-family: "Playfair Display", serif;
+        }
+
+        .hero p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #0f5132;
+            background: #e7f6ef;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+
+        .hero-panel {
+            background: linear-gradient(135deg, #123c36, #0f7b6c);
+            color: white;
+            border-radius: 18px;
+            padding: 22px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hero-panel h3 {
+            margin: 0 0 6px;
+            font-size: 20px;
+        }
+
+        .hero-panel p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        main {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 0 12px;
+            gap: 12px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search input, .search select {
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        .category-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .category-pill {
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .category-pill.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .filters-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .filters-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge-small {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            background: #e7f6ef;
+            color: #0f5132;
+            font-weight: 600;
+        }
+
+        .product .tag-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .product .title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            background: #fff;
+        }
+
+        .mobile-cart-bar {
+            position: fixed;
+            left: 16px;
+            right: 16px;
+            bottom: 80px;
+            background: #0f7b6c;
+            color: #fff;
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: var(--shadow);
+            z-index: 999;
+        }
+
+        .mobile-cart-bar button {
+            background: #fff;
+            color: #0f7b6c;
+            padding: 8px 12px;
+        }
+        #products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .product {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 24px rgba(22, 18, 14, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            animation: floatIn 0.6s ease both;
+        }
+
+        .product img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .product b {
+            font-size: 16px;
+        }
+
+        .product .meta {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .product a {
+            text-decoration: none;
+            color: var(--ink);
+        }
+
+        .product .more {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .product-actions input {
+            width: 90px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 10px;
+        }
+
+        .product button {
+            margin-top: auto;
+        }
+
+        #cart-panel {
+            position: sticky;
+            top: 18px;
+        }
+
+        .cart {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            min-height: 160px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .cart strong {
+            color: var(--ink);
+        }
+
+        button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 999px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 123, 108, 0.25);
+            background: var(--accent-dark);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--border);
+        }
+
+        .form-field {
+            display: grid;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .form-field label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .form-field input, .form-field textarea {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .form-field textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        .cart-summary {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--ink);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .results-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--muted);
+            margin: 8px 0 12px;
+        }
+
+        .results-bar select {
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            background: #fff;
+        }
+
+        .load-more {
+            display: inline-flex;
+            justify-content: center;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 24px;
+            background: #0f7b6c;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .utility-bar {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            margin: 18px 0 0;
+        }
+
+        .utility-bar input {
+            border: 1px solid var(--border);
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .cta {
+            width: 100%;
+            margin-top: 14px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #products .product:nth-child(1) { animation-delay: 0.05s; }
+        #products .product:nth-child(2) { animation-delay: 0.1s; }
+        #products .product:nth-child(3) { animation-delay: 0.15s; }
+        #products .product:nth-child(4) { animation-delay: 0.2s; }
+        #products .product:nth-child(5) { animation-delay: 0.25s; }
+        #products .product:nth-child(6) { animation-delay: 0.3s; }
+
+        @media (max-width: 900px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            .hero h2 {
+                font-size: 30px;
+            }
+            main {
+                grid-template-columns: 1fr;
+            }
+            #cart-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                padding: 16px 14px 120px;
+            }
+            header {
+                gap: 10px;
+            }
+            .brand h1 {
+                font-size: 22px;
+            }
+            .utility-bar {
+                grid-template-columns: 1fr;
+            }
+            .utility-bar input {
+                width: 100%;
+            }
+            .section-title {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .search {
+                width: 100%;
+            }
+            .search select {
+                width: 100%;
+            }
+            #products {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .product {
+                padding: 12px;
+            }
+            .product img {
+                height: 110px;
+            }
+            .product-actions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .product-actions input {
+                width: 100%;
+            }
+            .results-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .results-bar select {
+                width: 100%;
+            }
+            .cart {
+                font-size: 13px;
+            }
+            .cart-summary {
+                font-size: 13px;
+            }
+            .cta {
+                width: 100%;
+            }
+            .trust-row {
+                grid-template-columns: 1fr;
+            }
+            .mobile-cart-bar {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <header>
+        <div class="brand">
+            <div class="brand-mark"></div>
+            <div>
+                <h1>FreshCart</h1>
+                <div class="tagline">Farm-fresh groceries, delivered with care.</div>
+            </div>
+        </div>
+        <span class="badge">Same-day delivery • Local produce</span>
+    </header>
+
+    <div class="utility-bar">
+        <input id="productSearch" placeholder="Search products, e.g. rice, potato, detergent">
+        <button class="btn-ghost" type="button" onclick="document.getElementById('customerName').scrollIntoView({behavior:'smooth'});">Start order</button>
+    </div>
+
+    <section class="hero">
+        <div>
+            <h2>Shop premium essentials without the chaos.</h2>
+            <p>Curated staples, fair pricing, and the fastest WhatsApp checkout in your neighborhood.</p>
+            <div class="badge">No minimum order • Pay on delivery</div>
+        </div>
+        <div class="hero-panel">
+            <div>
+                <h3>Today’s spotlight</h3>
+                <p>Seasonal greens, artisan dairy, and pantry favorites in one place.</p>
+            </div>
+            <div class="pill">Open 8:00 AM – 10:00 PM</div>
+        </div>
+    </section>
+
+    <main>
+        <section>
+            <div class="section-title">
+                <div>
+                    <h2>Available Items</h2>
+                    <div class="section-subtitle">Tap to add items to your cart.</div>
+                </div>
+                <div class="search">
+                    <select id="categoryFilter">
+                        <option value="all">All categories</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filters-row">
+                <div id="categoryPills" class="category-pills"></div>
+                <div class="filters-actions">
+                    <button id="clearFilters" class="btn-ghost" type="button">Clear</button>
+                </div>
+            </div>
+            <div class="results-bar">
+                <span id="resultsCount">0 items</span>
+                <select id="sortFilter">
+                    <option value="newest">Newest</option>
+                    <option value="price_low">Price: Low to High</option>
+                    <option value="price_high">Price: High to Low</option>
+                    <option value="name_az">Name: A–Z</option>
+                </select>
+            </div>
+            <div id="products"></div>
+            <div id="emptyState" class="empty-state" style="display:none;">No items found. Try a different search or category.</div>
+            <div class="load-more">
+                <button id="loadMoreBtn" class="btn-ghost" type="button">Load more</button>
+            </div>
+        </section>
+
+        <aside id="cart-panel">
+            <div class="section-title">
+                <h2>Your Cart</h2>
+            </div>
+            <div id="cart" class="cart">
+                <strong>Your cart is empty.</strong><br>
+                Add items to see them here before checkout.
+            </div>
+            <div class="form-field">
+                <label for="customerName">Full name</label>
+                <input id="customerName" placeholder="Your name">
+            </div>
+            <div class="form-field">
+                <label for="customerPhone">Phone number</label>
+                <input id="customerPhone" placeholder="98XXXXXXXX">
+            </div>
+            <div class="form-field">
+                <label for="customerAddress">Delivery address</label>
+                <textarea id="customerAddress" placeholder="Street, area, landmark"></textarea>
+            </div>
+            <div class="cart-summary">
+                <span>Total</span>
+                <strong id="cartTotal">Rs 0</strong>
+            </div>
+            <button id="checkoutBtn" class="cta" onclick="checkout()">Order on WhatsApp</button>
+            <div id="minOrderNote" class="checkout-note" style="display:none;"></div>
+        </aside>
+    </main>
+</div>
+
+<div id="toast" class="toast">Added to cart</div>
+<div id="mobileCartBar" class="mobile-cart-bar">
+    <span id="mobileCartText">0 items • Rs 0</span>
+    <button type="button" onclick="document.getElementById('cart-panel').scrollIntoView({behavior:'smooth'});">Go to cart</button>
+</div>
+<script src="/static/store.js"></script>
+</body>
+</html>
